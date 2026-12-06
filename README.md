@@ -1,49 +1,32 @@
-# Prosthetic Hand Gesture Recognition System
+# Gesture-controlled robotic hand
 
-Real-time hand gesture detection system using MediaPipe and OpenCV to control a robotic prosthetic hand via Arduino servo motors.
+A webcam tracks one hand with MediaPipe. Python estimates a bend angle for each finger, smooths the readings and sends five values over serial to an Arduino. The Arduino sketch maps those values to five servo motors.
 
-## Features
+This repository contains the control code. It does not include a measured recognition-accuracy study or a hardware demo yet.
 
-- Real-time Hand Detection (MediaPipe, 99% accuracy)
-- Finger Angle Calculation (3D geometry based)
-- Arduino Integration (5 servo motors)
-- Live Visualization with Real-time Angles
-- Interactive Calibration Tool
-- Comprehensive Documentation
+## How it fits together
 
-## Quick Start
+`webcam → MediaPipe landmarks → finger angles → serial messages → Arduino → servos`
 
-1. Install dependencies: `pip install -r python/requirements.txt`
-2. Upload Arduino code: `arduino/prosthetic_hand_servo_control.ino`
-3. Configure port in `hand_gesture_control.py`
-4. Run calibration: `python python/calibration.py`
-5. Run main program: `python python/hand_gesture_control.py`
+The Python code is in `python/hand_gesture_control.py`; calibration is in `python/calibration.py`; the Arduino sketch is in `arduino/prosthetic_hand_servo_control.ino`.
 
-## System Architecture
+## Run it
 
-```
-Webcam, MediaPipe, Python Calculation, Serial, Arduino, Servos, Hand
+You need a webcam, a compatible Arduino, five servos and an external supply suitable for the servos. Check the servo pin assignments in the sketch before wiring; do not power five servos directly from the Arduino's 5V pin.
+
+```sh
+python -m pip install -r python/requirements.txt
 ```
 
-## Requirements
+Upload `arduino/prosthetic_hand_servo_control.ino`. Then set `ARDUINO_PORT` near the top of `python/hand_gesture_control.py` for your computer and run:
 
-- Arduino Uno/Mega/Nano
-- 5 Servo Motors (SG90 recommended)
-- USB Webcam
-- 5V Power Supply (external for servos)
-- Python 3.8+
+```sh
+python python/calibration.py
+python python/hand_gesture_control.py
+```
 
-## Configuration
+The script keeps running its camera overlay when the serial connection fails, but it cannot move the hardware without an Arduino connection. The default serial port is `COM3`.
 
-Edit `hand_gesture_control.py`:
-- `ARDUINO_PORT`: Your COM port (COM3, /dev/ttyUSB0, etc.)
-- `SMOOTHING_FACTOR`: 0.6 (adjust for jitter reduction)
-- `MIN_DETECTION_CONFIDENCE`: 0.7 (adjust for sensitivity)
+## Next evidence to add
 
-Edit `prosthetic_hand_servo_control.ino`:
-- Servo pins (3, 5, 6, 9, 10)
-- `DEBUG_MODE`: Set to 1 for debug output
-
-## License
-
-MIT License - Open Source
+A short video showing the camera view and the physical hand in the same shot, plus a photo of the wiring, would make the result easier to judge. I have not included a performance number because this repo does not contain a test protocol or measurements for one.
